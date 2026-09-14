@@ -1,18 +1,18 @@
 import { useState } from 'react'
-import { motion, AnimatePresence } from 'motion/react'
+import { motion } from 'motion/react'
 import { X, Plus, Minus } from 'lucide-react'
-import type { MenuItem } from '@/types'
+import type { MenuItem, SelectedModifier } from '@/types'
 
 interface ModifierModalProps {
   item: MenuItem
   onClose: () => void
-  onAdd: (item: MenuItem, modifiers: any[], notes: string) => void
+  onAdd: (item: MenuItem, modifiers: SelectedModifier[], notes: string) => void
 }
 
 export function ModifierModal({ item, onClose, onAdd }: ModifierModalProps) {
   const [quantity, setQuantity] = useState(1)
   const [notes, setNotes] = useState('')
-  const [selectedModifiers, setSelectedModifiers] = useState<Record<string, string[]>>({})
+  const [selectedModifiers] = useState<Record<string, string[]>>({})
 
   const handleAdd = () => {
     const modifiers = Object.entries(selectedModifiers).map(([modId, optionIds]) => ({

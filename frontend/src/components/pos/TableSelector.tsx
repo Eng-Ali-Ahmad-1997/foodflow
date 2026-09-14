@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Users, Check } from 'lucide-react'
+import { apiGet } from '@/lib/api'
 import type { Table, OrderType } from '@/types'
 
 interface TableSelectorProps {
@@ -9,21 +10,16 @@ interface TableSelectorProps {
   onCancel: () => void
 }
 
-const demoTables: Table[] = [
-  { id: 't1', number: 1, name: 'طاولة 1', capacity: 4, areaId: '1', status: 'empty', qrCode: 'qr-1', position: { x: 0, y: 0 }, shape: 'circle', isActive: true },
-  { id: 't2', number: 2, name: 'طاولة 2', capacity: 2, areaId: '1', status: 'empty', qrCode: 'qr-2', position: { x: 0, y: 0 }, shape: 'square', isActive: true },
-  { id: 't3', number: 3, name: 'طاولة 3', capacity: 6, areaId: '1', status: 'empty', qrCode: 'qr-3', position: { x: 0, y: 0 }, shape: 'rectangle', isActive: true },
-  { id: 't4', number: 4, name: 'طاولة 4', capacity: 4, areaId: '1', status: 'empty', qrCode: 'qr-4', position: { x: 0, y: 0 }, shape: 'circle', isActive: true },
-  { id: 't5', number: 5, name: 'طاولة 5', capacity: 8, areaId: '1', status: 'empty', qrCode: 'qr-5', position: { x: 0, y: 0 }, shape: 'rectangle', isActive: true },
-  { id: 't6', number: 6, name: 'طاولة 6', capacity: 2, areaId: '1', status: 'empty', qrCode: 'qr-6', position: { x: 0, y: 0 }, shape: 'square', isActive: true },
-  { id: 't7', number: 7, name: 'طاولة 7', capacity: 4, areaId: '2', status: 'empty', qrCode: 'qr-7', position: { x: 0, y: 0 }, shape: 'circle', isActive: true },
-  { id: 't8', number: 8, name: 'طاولة 8', capacity: 4, areaId: '2', status: 'empty', qrCode: 'qr-8', position: { x: 0, y: 0 }, shape: 'square', isActive: true },
-]
-
 export function TableSelector({ orderType, onSelect, onCancel }: TableSelectorProps) {
   const [selectedTable, setSelectedTable] = useState<string | null>(null)
+  const [tables, setTables] = useState<Table[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
-  const availableTables = demoTables.filter(t => t.status === 'empty')
+  useEffect(() => {
+    apiGet<Table[]>('/tables').then(setTables).finally(() => setIsLoading(false))
+  }, [])
+
+  const availableTables = tables.filter(t => t.status === 'empty')
 
   const handleConfirm = () => {
     const table = availableTables.find(t => t.id === selectedTable)
@@ -42,12 +38,19 @@ export function TableSelector({ orderType, onSelect, onCancel }: TableSelectorPr
           <button onClick={onCancel} className="px-6 py-2.5 rounded-xl border border-border text-text-secondary hover:bg-surface-100 transition-colors">
             رجوع
           </button>
-          <button onClick={() => onSelect(availableTables[0])} className="px-6 py-2.5 rounded-xl bg-primary-500 text-white hover:bg-primary-600 transition-colors">
+          <button
+            onClick={() => onSelect({ id: '', number: 0, name: '', capacity: 0, areaId: '', status: 'empty', qrCode: '', position: { x: 0, y: 0 }, shape: 'circle', isActive: true } as Table)}
+            className="px-6 py-2.5 rounded-xl bg-primary-500 text-white hover:bg-primary-600 transition-colors"
+          >
             متابعة
           </button>
         </div>
       </div>
     )
+  }
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center h-40 text-text-muted">جاري تحميل الطاولات...</div>
   }
 
   return (
@@ -88,6 +91,9 @@ export function TableSelector({ orderType, onSelect, onCancel }: TableSelectorPr
             </div>
           </motion.button>
         ))}
+        {availableTables.length === 0 && (
+          <div className="col-span-full text-center text-text-muted py-10">لا توجد طاولات متاحة حالياً</div>
+        )}
       </div>
 
       {selectedTable && (

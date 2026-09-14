@@ -1,6 +1,5 @@
 import { Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { QueryClient, QueryClientProvider } from 'react-query'
 import { Toaster } from 'react-hot-toast'
 import { AnimatePresence } from 'motion/react'
 import { AuthProvider } from '@/contexts/AuthContext'
@@ -28,20 +27,9 @@ const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const QRMenuPage = lazy(() => import('@/pages/QRMenuPage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      cacheTime: 1000 * 60 * 30, // 30 minutes
-      retry: 2,
-      refetchOnWindowFocus: false,
-    },
-  },
-})
-
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       <ThemeProvider>
         <AuthProvider>
           <SocketProvider>
@@ -110,7 +98,7 @@ function App() {
           </SocketProvider>
         </AuthProvider>
       </ThemeProvider>
-    </QueryClientProvider>
+    </>
   )
 }
 

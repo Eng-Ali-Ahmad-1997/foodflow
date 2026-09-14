@@ -6,6 +6,11 @@ import helmet from 'helmet'
 import compression from 'compression'
 import morgan from 'morgan'
 import dotenv from 'dotenv'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
 import { authRouter } from './routes/auth'
 import { orderRouter } from './routes/orders'
@@ -53,6 +58,13 @@ app.use('/api/inventory', inventoryRouter)
 app.use('/api/reports', reportRouter)
 app.use('/api/loyalty', loyaltyRouter)
 app.use('/api/notifications', notificationRouter)
+
+// Serve frontend static build (single-process deployment for demo)
+const frontendDist = path.join(__dirname, '../../frontend/dist')
+app.use(express.static(frontendDist))
+app.get(/^(?!\/api|\/health|\/socket\.io).*/, (req, res) => {
+  res.sendFile(path.join(frontendDist, 'index.html'))
+})
 
 // Socket.IO connection handling
 io.on('connection', (socket) => {

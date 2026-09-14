@@ -1,7 +1,6 @@
 import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { useCart } from '@/contexts/CartContext'
-import { useAuth } from '@/contexts/AuthContext'
 import { MenuGrid } from '@/components/pos/MenuGrid'
 import { CategoryFilter } from '@/components/pos/CategoryFilter'
 import { QuickActions } from '@/components/pos/QuickActions'
@@ -9,9 +8,8 @@ import { OrderSummary } from '@/components/pos/OrderSummary'
 import { PaymentModal } from '@/components/pos/PaymentModal'
 import { TableSelector } from '@/components/pos/TableSelector'
 import { OrderTypeSelector } from '@/components/pos/OrderTypeSelector'
-import { RecentOrders } from '@/components/pos/RecentOrders'
 import { AIRecommendations } from '@/components/pos/AIRecommendations'
-import type { OrderType, Table, MenuItem } from '@/types'
+import type { OrderType, Table } from '@/types'
 import { ShoppingCart, ChevronLeft } from 'lucide-react'
 
 type POSStep = 'items' | 'table' | 'payment';
@@ -21,13 +19,11 @@ export default function POSPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [orderType, setOrderType] = useState<OrderType>('dine-in')
   const [selectedTable, setSelectedTable] = useState<Table | null>(null)
-  const [showPayment, setShowPayment] = useState(false)
+  const [, setShowPayment] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const { cart, clearCart } = useCart()
-  const { user } = useAuth()
 
-  const handleAddToCart = useCallback((item: MenuItem) => {
-    // This will be handled by the item card component
+  const handleAddToCart = useCallback(() => {
     window.vibrate?.(10)
   }, [])
 

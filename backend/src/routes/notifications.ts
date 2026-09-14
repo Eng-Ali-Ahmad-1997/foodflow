@@ -1,25 +1,37 @@
 import { Router } from 'express'
+import { notifications } from '../data/store'
 
 const router = Router()
 
-// notifications routes
 router.get('/', (req, res) => {
-  res.json({ success: true, data: [], message: 'notifications endpoint' })
+  res.json({ success: true, data: notifications })
 })
 
 router.post('/', (req, res) => {
-  res.json({ success: true, message: 'Created' })
+  const notif = { id: `ntf-${Date.now()}`, read: false, createdAt: new Date().toISOString(), ...req.body }
+  notifications.unshift(notif)
+  const io = req.app.get('io')
+  io?.emit('notification', notif)
+  res.json({ success: true, data: notif, message: 'Created' })
 })
 
 router.get('/:id', (req, res) => {
-  res.json({ success: true, data: { id: req.params.id } })
+  const notif = notifications.find(n => n.id === req.params.id)
+  if (!notif) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Notification not found' } })
+  res.json({ success: true, data: notif })
 })
 
 router.put('/:id', (req, res) => {
-  res.json({ success: true, message: 'Updated' })
+  const idx = notifications.findIndex(n => n.id === req.params.id)
+  if (idx === -1) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Notification not found' } })
+  notifications[idx] = { ...notifications[idx], ...req.body }
+  res.json({ success: true, data: notifications[idx], message: 'Updated' })
 })
 
 router.delete('/:id', (req, res) => {
+  const idx = notifications.findIndex(n => n.id === req.params.id)
+  if (idx === -1) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Notification not found' } })
+  notifications.splice(idx, 1)
   res.json({ success: true, message: 'Deleted' })
 })
 

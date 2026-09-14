@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import type { Table, Area, TableStatus } from '@/types'
-import { Circle, Square, RectangleHorizontal, Plus, Edit2, Trash2, QrCode, Users } from 'lucide-react'
+import { Circle, Plus, Edit2, QrCode, Users } from 'lucide-react'
 
 // Demo data
 const demoAreas: Area[] = [
@@ -45,7 +45,6 @@ const statusConfig: Record<TableStatus, { label: string; color: string; bg: stri
 
 export default function TablesPage() {
   const [selectedArea, setSelectedArea] = useState<string>('1')
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [selectedTable, setSelectedTable] = useState<Table | null>(null)
 
   const currentArea = demoAreas.find(a => a.id === selectedArea)

@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { 
-  TrendingUp, TrendingDown, DollarSign, ShoppingBag, 
-  Users, Clock, ArrowUpRight, ArrowDownRight, Calendar,
+  TrendingUp, DollarSign, ShoppingBag, 
+  Users, ArrowUpRight, ArrowDownRight,
   BarChart3, PieChart, Activity
 } from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line, PieChart as RePieChart, Pie, Cell, AreaChart, Area
+  PieChart as RePieChart, Pie, Cell, AreaChart, Area
 } from 'recharts'
 
 // Demo data

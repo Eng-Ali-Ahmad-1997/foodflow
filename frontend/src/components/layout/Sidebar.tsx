@@ -5,14 +5,15 @@ import { useNotifications } from '@/contexts/NotificationContext'
 import {
   LayoutDashboard, ShoppingCart, Table, UtensilsCrossed,
   ClipboardList, BarChart3, Package, Gift, Settings,
-  LogOut, Bell, ChevronLeft, ChefHat, QrCode
+  LogOut, Bell, ChevronLeft, ChefHat
 } from 'lucide-react'
+import type { UserRole } from '@/types'
 
 interface SidebarProps {
   onClose?: () => void
 }
 
-const menuItems = [
+const menuItems: { path: string; label: string; icon: any; roles: UserRole[] }[] = [
   { path: '/dashboard', label: 'لوحة التحكم', icon: LayoutDashboard, roles: ['manager', 'owner'] },
   { path: '/pos', label: 'نقاط البيع', icon: ShoppingCart, roles: ['manager', 'cashier'] },
   { path: '/tables', label: 'الطاولات', icon: Table, roles: ['manager', 'cashier'] },

@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { motion, AnimatePresence } from 'motion/react'
+import { motion } from 'motion/react'
 import { CreditCard, Banknote, Wallet, Gift, ArrowRight, Check, Receipt } from 'lucide-react'
-import type { Cart, Table, OrderType, PaymentMethod } from '@/types'
+import type { Cart, Table, OrderType, PaymentMethod, Order } from '@/types'
+import { apiPost } from '@/lib/api'
+import { useAuth } from '@/contexts/AuthContext'
 
 interface PaymentModalProps {
   cart: Cart
@@ -15,6 +17,9 @@ export function PaymentModal({ cart, table, orderType, onComplete, onCancel }: P
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash')
   const [isProcessing, setIsProcessing] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
+  const [createdOrder, setCreatedOrder] = useState<Order | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const { user } = useAuth()
 
   const methods: { id: PaymentMethod; label: string; icon: any; color: string }[] = [
     { id: 'cash', label: 'نقدي', icon: Banknote, color: '#22C55E' },
@@ -25,13 +30,49 @@ export function PaymentModal({ cart, table, orderType, onComplete, onCancel }: P
 
   const handlePayment = async () => {
     setIsProcessing(true)
-    // Simulate payment processing
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    setIsProcessing(false)
-    setShowSuccess(true)
-    setTimeout(() => {
-      onComplete()
-    }, 2000)
+    setError(null)
+    try {
+      const orderPayload = {
+        type: orderType,
+        tableId: table?.id || undefined,
+        tableNumber: table?.number || undefined,
+        items: cart.items.map((item) => ({
+          id: item.id,
+          menuItemId: item.menuItemId,
+          name: item.name,
+          nameAr: item.nameAr,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+          totalPrice: item.totalPrice,
+          modifiers: item.modifiers,
+          notes: item.notes,
+          status: 'pending',
+          prepTime: item.prepTime,
+        })),
+        subtotal: cart.subtotal,
+        tax: cart.tax,
+        discount: cart.discount,
+        serviceCharge: 0,
+        total: cart.total,
+        paymentMethod,
+        paymentStatus: 'paid',
+        status: 'pending',
+        notes: '',
+        source: 'pos',
+        cashierId: user?.id,
+        cashierName: user?.name,
+      }
+      const order = await apiPost<Order>('/orders', orderPayload)
+      setCreatedOrder(order)
+      setIsProcessing(false)
+      setShowSuccess(true)
+      setTimeout(() => {
+        onComplete()
+      }, 2000)
+    } catch (err: any) {
+      setIsProcessing(false)
+      setError(err?.response?.data?.error?.message || err?.message || 'تعذر إنشاء الطلب')
+    }
   }
 
   if (showSuccess) {
@@ -50,7 +91,7 @@ export function PaymentModal({ cart, table, orderType, onComplete, onCancel }: P
           <Check className="w-12 h-12 text-success" />
         </motion.div>
         <h2 className="font-heading font-bold text-2xl text-text-primary">تم الدفع بنجاح!</h2>
-        <p className="text-text-muted mt-2">رقم الطلب: #ORD-{Math.floor(Math.random() * 10000)}</p>
+        <p className="text-text-muted mt-2">رقم الطلب: #{createdOrder?.orderNumber}</p>
         <div className="mt-4 p-4 bg-surface-100 rounded-xl">
           <p className="text-text-primary font-bold text-xl text-center">{cart.total.toFixed(2)} ر.س</p>
         </div>
@@ -116,12 +157,16 @@ export function PaymentModal({ cart, table, orderType, onComplete, onCancel }: P
         </div>
       </div>
 
+      {error && (
+        <div className="bg-error/10 text-error text-sm rounded-xl p-3">{error}</div>
+      )}
+
       {/* Pay Button */}
       <motion.button
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         onClick={handlePayment}
-        disabled={isProcessing}
+        disabled={isProcessing || cart.items.length === 0}
         className="w-full bg-primary-500 hover:bg-primary-600 disabled:bg-primary-500/50 text-white font-bold py-4 rounded-xl transition-colors flex items-center justify-center gap-2"
       >
         {isProcessing ? (

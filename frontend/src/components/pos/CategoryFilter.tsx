@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { demoCategories } from './MenuGrid'
+import { apiGet } from '@/lib/api'
+import type { Category } from '@/types'
 
 interface CategoryFilterProps {
   selected: string
@@ -7,6 +9,12 @@ interface CategoryFilterProps {
 }
 
 export function CategoryFilter({ selected, onSelect }: CategoryFilterProps) {
+  const [categories, setCategories] = useState<Category[]>([])
+
+  useEffect(() => {
+    apiGet<Category[]>('/menu/categories').then(setCategories).catch(() => setCategories([]))
+  }, [])
+
   return (
     <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
       <motion.button
@@ -23,7 +31,7 @@ export function CategoryFilter({ selected, onSelect }: CategoryFilterProps) {
       >
         الكل
       </motion.button>
-      {demoCategories.map((cat) => (
+      {categories.map((cat) => (
         <motion.button
           key={cat.id}
           whileHover={{ scale: 1.02 }}

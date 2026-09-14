@@ -1,16 +1,17 @@
 import { motion, AnimatePresence } from 'motion/react'
 import { useCart } from '@/contexts/CartContext'
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft } from 'lucide-react'
+import type { Cart } from '@/types'
 
 interface OrderSummaryProps {
-  cart: any
+  cart: Cart
   step: string
   onProceed: () => void
   onCheckout: () => void
 }
 
-export function OrderSummary({ cart, step, onProceed, onCheckout }: OrderSummaryProps) {
-  const { removeItem, updateQuantity } = useCart()
+export function OrderSummary({ cart, step, onProceed }: OrderSummaryProps) {
+  const { updateQuantity } = useCart()
 
   return (
     <div className="h-full bg-bg-card rounded-2xl border border-border flex flex-col">
